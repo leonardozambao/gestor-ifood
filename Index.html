@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #29233a;
+        --muted: #716b7d;
+        --purple: #6848a1;
+        --purple-dark: #4f3978;
+        --lavender: #f3effa;
+        --line: #e9e5ef;
+        --paper: #ffffff;
+        --background: #f8f7fb;
+        --green: #237a52;
+        --red: #b74343;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--background); color: var(--ink); }
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+      .shell { max-width: 1160px; margin: 0 auto; padding: 28px 22px 56px; }
+      header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 24px; }
+      h1 { font-size: clamp(24px, 4vw, 32px); line-height: 1.15; margin: 0 0 7px; letter-spacing: -.5px; }
+      h2 { font-size: 19px; margin: 0; }
+      h3 { font-size: 16px; margin: 0; }
+      p { color: var(--muted); line-height: 1.55; }
+      .subtitle { margin: 0; font-size: 14px; }
+      .drive-link { flex: 0 0 auto; color: var(--purple-dark); font-size: 13px; font-weight: 650; text-decoration: none; padding: 10px 12px; border: 1px solid var(--line); background: white; border-radius: 10px; }
+      .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+      .tab { color: var(--muted); background: transparent; border: 0; padding: 12px 16px; border-bottom: 2px solid transparent; font-weight: 650; }
+      .tab.active { color: var(--purple-dark); border-bottom-color: var(--purple); }
+      .panel { display: none; }
+      .panel.active { display: block; }
+      .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+      .summary-card, .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }
+      .summary-card { padding: 16px 18px; }
+      .summary-card span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 7px; }
+      .summary-card strong { font-size: 20px; }
+      .card { padding: 20px; margin-bottom: 18px; }
+      .card-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+      .form-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+      .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+      label { font-size: 12px; color: var(--muted); font-weight: 650; }
+      input, select { width: 100%; padding: 10px 11px; border: 1px solid #dcd7e5; border-radius: 8px; color: var(--ink); background: white; min-height: 41px; }
+      input:focus, select:focus { outline: 2px solid #c9b8e4; border-color: var(--purple); }
+      .button { border: 0; border-radius: 8px; min-height: 41px; padding: 10px 15px; font-weight: 700; }
+      .button.primary { background: var(--purple); color: white; }
+      .button.primary:hover { background: var(--purple-dark); }
+      .button.secondary { color: var(--purple-dark); background: var(--lavender); }
+      .button.small { min-height: 34px; padding: 7px 10px; font-size: 12px; }
+      .button.danger { background: #fff0ef; color: var(--red); }
+      .button:disabled { opacity: .6; cursor: wait; }
+      .hint { margin: 11px 0 0; font-size: 12px; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; min-width: 720px; }
+      th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; font-size: 13px; }
+      th { color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+      td strong { display: block; font-size: 13px; }
+      .cell-note { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+      .actions { display: flex; gap: 6px; }
+      .empty { color: var(--muted); text-align: center; padding: 27px 12px; }
+      .notice { display: none; padding: 12px 15px; margin-bottom: 16px; border-radius: 9px; font-size: 13px; }
+      .notice.visible { display: block; }
+      .notice.error { color: #8e2d2d; background: #fff0ef; }
+      .notice.success { color: #1d6845; background: #eaf7ef; }
+      .recipe-lines { display: grid; gap: 9px; margin: 8px 0 12px; }
+      .recipe-line { display: grid; grid-template-columns: minmax(0, 2fr) minmax(90px, 1fr) auto; align-items: end; gap: 9px; }
+      .pricing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+      .pricing-output { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+      .price-box { background: var(--lavender); padding: 13px; border-radius: 10px; }
+      .price-box span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+      .price-box strong { font-size: 16px; }
+      .price-box.highlight { background: #eaf7ef; }
+      .wide { grid-column: 1 / -1; }
+      .status { color: var(--muted); font-size: 12px; min-height: 18px; }
+      @media (max-width: 760px) {
+        .shell { padding: 20px 14px 40px; }
+        header { flex-direction: column; gap: 12px; }
+        .summary { grid-template-columns: 1fr; gap: 8px; }
+        .summary-card { padding: 12px 15px; }
+        .summary-card strong { font-size: 18px; }
+        .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .form-grid .field:first-child { grid-column: 1 / -1; }
+        .form-grid .button { grid-column: 1 / -1; }
+        .card { padding: 16px; }
+      }
+      @media (max-width: 480px) {
+        .pricing-grid { grid-template-columns: 1fr; }
+        .pricing-output { grid-template-columns: 1fr; }
+        .recipe-line { grid-template-columns: minmax(0, 1fr) 92px auto; }
+        .tabs { width: 100%; }
+        .tab { flex: 1; padding-left: 6px; padding-right: 6px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <div>
+          <h1>Estoque & precificacao</h1>
+          <p class="subtitle">Organize os ingredientes e saiba quanto cobrar pelos seus doces.</p>
+        </div>
+        <a id="spreadsheet-link" class="drive-link" href="#" target="_blank" rel="noopener" hidden>Abrir planilha no Drive</a>
+      </header>
+
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      <nav class="tabs" aria-label="Areas do sistema">
+        <button class="tab active" type="button" data-panel="inventory-panel">Estoque</button>
+        <button class="tab" type="button" data-panel="pricing-panel">Precificacao</button>
+      </nav>
+
+      <section id="inventory-panel" class="panel active">
+        <div class="summary">
+          <div class="summary-card"><span>Ingredientes cadastrados</span><strong id="inventory-count">0</strong></div>
+          <div class="summary-card"><span>Valor estimado em estoque</span><strong id="inventory-value">R$ 0,00</strong></div>
+          <div class="summary-card"><span>Produtos precificados</span><strong id="product-count">0</strong></div>
+        </div>
+
+        <form id="purchase-form" class="card">
+          <div class="card-heading"><h2>Registrar compra</h2></div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="ingredient-name">Ingrediente</label>
+              <input id="ingredient-name" name="name" maxlength="100" placeholder="Ex.: chocolate ao leite" required>
+            </div>
+            <div class="field">
+              <label for="ingredient-unit">Unidade</label>
+              <select id="ingredient-unit" name="unit" required>
+                <option value="kg">kg</option><option value="g">g</option><option value="L">L</option><option value="ml">ml</option><option value="un">unidade</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="purchase-quantity">Quantidade comprada</label>
+              <input id="purchase-quantity" name="quantity" type="number" min="0.001" step="any" placeholder="Ex.: 2" required>
+            </div>
+            <div class="field">
+              <label for="purchase-cost">Valor total pago (R$)</label>
+              <input id="purchase-cost" name="cost" type="number" min="0.01" step="0.01" placeholder="Ex.: 38,90" required>
+            </div>
+            <button class="button primary" type="submit">Salvar compra</button>
+          </div>
+          <p class="hint">Compras repetidas do mesmo ingrediente somam ao estoque e atualizam o custo medio. Use sempre a mesma unidade.</p>
+        </form>
+
+        <div class="card">
+          <div class="card-heading"><h2>Ingredientes em estoque</h2><span id="inventory-status" class="status"></span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Ingrediente</th><th>Estoque atual</th><th>Comprado</th><th>Usado</th><th>Custo medio</th><th>Valor atual</th><th>Acoes</th></tr></thead>
+              <tbody id="inventory-body"></tbody>
+            </table>
+            <div id="inventory-empty" class="empty">Ainda nao ha ingredientes. Registre sua primeira compra acima.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing-panel" class="panel">
+        <form id="product-form" class="card">
+          <div class="card-heading"><h2 id="product-form-title">Precificar um doce</h2><button id="cancel-edit" class="button secondary small" type="button" hidden>Cancelar edicao</button></div>
+          <input id="product-id" type="hidden">
+          <div class="pricing-grid">
+            <div class="field wide">
+              <label for="product-name">Nome do produto</label>
+              <input id="product-name" maxlength="100" placeholder="Ex.: brigadeiro gourmet (unidade)" required>
+            </div>
+            <div class="field wide">
+              <label>Ingredientes da receita inteira</label>
+              <div id="recipe-lines" class="recipe-lines"></div>
+              <button id="add-recipe-line" class="button secondary small" type="button">+ Adicionar ingrediente</button>
+              <p class="hint">Informe a quantidade total usada no lote, usando a mesma unidade cadastrada no estoque.</p>
+            </div>
+            <div class="field">
+              <label for="yield-quantity">Rendimento da receita (doces/unidades)</label>
+              <input id="yield-quantity" type="number" min="1" step="1" value="1" required>
+            </div>
+            <div class="field">
+              <label for="packaging-cost">Embalagem por produto (R$)</label>
+              <input id="packaging-cost" type="number" min="0" step="0.01" value="0">
+            </div>
+            <div class="field">
+              <label for="other-costs">Outros custos por produto (R$)</label>
+              <input id="other-costs" type="number" min="0" step="0.01" value="0">
+            </div>
+            <div class="field">
+              <label for="fee-percent">Taxa do iFood (%)</label>
+              <input id="fee-percent" type="number" min="0" max="99.99" step="0.01" value="27" required>
+            </div>
+            <div class="field">
+              <label for="margin-percent">Margem desejada (%)</label>
+              <input id="margin-percent" type="number" min="0" max="99.99" step="0.01" value="30" required>
+            </div>
+            <div class="field wide">
+              <label for="sale-price">Preco de venda (R$)</label>
+              <input id="sale-price" type="number" min="0.01" step="0.01" placeholder="Calculado automaticamente; voce pode ajustar" required>
+            </div>
+          </div>
+          <div class="pricing-output">
+            <div class="price-box"><span>Custo por doce</span><strong id="cost-output">R$ 0,00</strong></div>
+            <div class="price-box"><span>Preco sugerido</span><strong id="suggested-output">R$ 0,00</strong></div>
+            <div class="price-box highlight"><span>Margem estimada no preco escolhido</span><strong id="margin-output">0%</strong></div>
+          </div>
+          <p class="hint">O custo dos ingredientes do lote e dividido pelo rendimento. Embalagem e outros custos sao por doce. O preco sugerido considera o custo por doce, a taxa do iFood e a margem desejada. Confira sua taxa contratual e inclua custos indiretos em “outros custos”.</p>
+          <div style="margin-top:15px"><button class="button primary" type="submit">Salvar produto</button></div>
+        </form>
+
+        <div class="card">
+          <div class="card-heading"><h2>Produtos precificados</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Produto</th><th>Rendimento</th><th>Custo por doce</th><th>Taxa iFood</th><th>Preco de venda</th><th>Margem estimada</th><th>Acoes</th></tr></thead>
+              <tbody id="products-body"></tbody>
+            </table>
+            <div id="products-empty" class="empty">Cadastre os ingredientes no estoque e monte a receita do seu primeiro doce.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const state = { inventory: [], products: [], spreadsheetUrl: '', salePriceTouched: false };
+      const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+      const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
+      const notice = document.getElementById('notice');
+
+      document.querySelectorAll('.tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.tab').forEach(function (item) { item.classList.remove('active'); });
+          document.querySelectorAll('.panel').forEach(function (panel) { panel.classList.remove('active'); });
+          tab.classList.add('active');
+          document.getElementById(tab.dataset.panel).classList.add('active');
+        });
+      });
+
+      document.getElementById('purchase-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const fields = new FormData(form);
+        runAction('addPurchase', [{
+          name: fields.get('name'),
+          unit: fields.get('unit'),
+          quantity: fields.get('quantity'),
+          cost: fields.get('cost')
+        }], 'Compra registrada.').then(function (success) {
+          if (success) {
+            form.reset();
+          }
+        });
+      });
+
+      document.getElementById('add-recipe-line').addEventListener('click', function () { addRecipeLine(); });
+      document.getElementById('product-form').addEventListener('input', function (event) {
+        if (event.target.id === 'sale-price') {
+          state.salePriceTouched = true;
+        }
+        updatePricing();
+      });
+      document.getElementById('product-form').addEventListener('change', updatePricing);
+      document.getElementById('product-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        const recipe = Array.from(document.querySelectorAll('.recipe-line')).map(function (line) {
+          return {
+            stockId: line.querySelector('.recipe-stock').value,
+            quantity: line.querySelector('.recipe-quantity').value
+          };
+        });
+        const product = {
+          id: document.getElementById('product-id').value,
+          name: document.getElementById('product-name').value,
+          recipe: recipe,
+          packagingCost: document.getElementById('packaging-cost').value,
+          otherCosts: document.getElementById('other-costs').value,
+          yieldQuantity: document.getElementById('yield-quantity').value,
+          feePercent: document.getElementById('fee-percent').value,
+          marginPercent: document.getElementById('margin-percent').value,
+          salePrice: document.getElementById('sale-price').value
+        };
+        runAction('saveProduct', [product], 'Produto salvo.').then(function (success) {
+          if (success) {
+            resetProductForm();
+          }
+        });
+      });
+
+      document.getElementById('cancel-edit').addEventListener('click', resetProductForm);
+      ['packaging-cost', 'other-costs', 'fee-percent', 'margin-percent'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', updatePricing);
+      });
+
+      function loadData() {
+        setBusy(true);
+        google.script.run
+          .withSuccessHandler(function (data) {
+            state.inventory = data.inventory;
+            state.products = data.products;
+            state.spreadsheetUrl = data.spreadsheetUrl;
+            render();
+            setBusy(false);
+          })
+          .withFailureHandler(function (error) {
+            showNotice(getError(error), 'error');
+            setBusy(false);
+          })
+          .getAppData();
+      }
+
+      function runAction(method, args, successMessage) {
+        setBusy(true);
+        return new Promise(function (resolve) {
+          const runner = google.script.run
+            .withSuccessHandler(function (data) {
+              state.inventory = data.inventory;
+              state.products = data.products;
+              state.spreadsheetUrl = data.spreadsheetUrl;
+              render();
+              showNotice(successMessage, 'success');
+              setBusy(false);
+              resolve(true);
+            })
+            .withFailureHandler(function (error) {
+              showNotice(getError(error), 'error');
+              setBusy(false);
+              resolve(false);
+            });
+          runner[method].apply(runner, args);
+        });
+      }
+
+      function render() {
+        document.getElementById('spreadsheet-link').href = state.spreadsheetUrl;
+        document.getElementById('spreadsheet-link').hidden = !state.spreadsheetUrl;
+        renderInventory();
+        renderProducts();
+        updatePricing();
+      }
+
+      function renderInventory() {
+        const body = document.getElementById('inventory-body');
+        const value = state.inventory.reduce(function (total, item) {
+          return total + item.quantityOnHand * item.averageUnitCost;
+        }, 0);
+        document.getElementById('inventory-count').textContent = state.inventory.length;
+        document.getElementById('inventory-value').textContent = money.format(value);
+        body.innerHTML = state.inventory.map(function (item) {
+          return '<tr>' +
+            '<td><strong>' + escapeHtml(item.name) + '</strong><span class="cell-note">Atualizado ' + escapeHtml(item.updatedAt) + '</span></td>' +
+            '<td><strong>' + number.format(item.quantityOnHand) + ' ' + escapeHtml(item.unit) + '</strong></td>' +
+            '<td>' + number.format(item.purchasedQuantity) + ' ' + escapeHtml(item.unit) + '</td>' +
+            '<td>' + number.format(item.consumedQuantity) + ' ' + escapeHtml(item.unit) + '</td>' +
+            '<td>' + money.format(item.averageUnitCost) + ' / ' + escapeHtml(item.unit) + '</td>' +
+            '<td>' + money.format(item.quantityOnHand * item.averageUnitCost) + '</td>' +
+            '<td><div class="actions"><button type="button" class="button secondary small" data-use="' + escapeHtml(item.id) + '">Registrar uso</button><button type="button" class="button secondary small" data-adjust="' + escapeHtml(item.id) + '">Ajustar saldo</button></div></td>' +
+            '</tr>';
+        }).join('');
+        document.getElementById('inventory-empty').hidden = state.inventory.length > 0;
+        body.querySelectorAll('[data-use]').forEach(function (button) {
+          button.addEventListener('click', function () { useStock(button.dataset.use); });
+        });
+        body.querySelectorAll('[data-adjust]').forEach(function (button) {
+          button.addEventListener('click', function () { adjustStock(button.dataset.adjust); });
+        });
+        document.getElementById('inventory-status').textContent = state.inventory.length + ' ingrediente(s)';
+        document.getElementById('product-count').textContent = state.products.length;
+      }
+
+      function renderProducts() {
+        const body = document.getElementById('products-body');
+        body.innerHTML = state.products.map(function (product) {
+          const costs = calculateProduct(product);
+          const margin = product.salePrice > 0
+            ? ((product.salePrice * (1 - product.feePercent / 100) - costs.total) / product.salePrice) * 100
+            : 0;
+          return '<tr>' +
+            '<td><strong>' + escapeHtml(product.name) + '</strong></td>' +
+            '<td>' + number.format(product.yieldQuantity || 1) + ' un.</td>' +
+            '<td>' + money.format(costs.total) + '</td>' +
+            '<td>' + number.format(product.feePercent) + '%</td>' +
+            '<td><strong>' + money.format(product.salePrice) + '</strong></td>' +
+            '<td>' + number.format(margin) + '%</td>' +
+            '<td><div class="actions"><button type="button" class="button secondary small" data-edit="' + escapeHtml(product.id) + '">Editar</button><button type="button" class="button danger small" data-delete="' + escapeHtml(product.id) + '">Excluir</button></div></td>' +
+            '</tr>';
+        }).join('');
+        document.getElementById('products-empty').hidden = state.products.length > 0;
+        body.querySelectorAll('[data-edit]').forEach(function (button) {
+          button.addEventListener('click', function () { editProduct(button.dataset.edit); });
+        });
+        body.querySelectorAll('[data-delete]').forEach(function (button) {
+          button.addEventListener('click', function () { deleteProduct(button.dataset.delete); });
+        });
+      }
+
+      function addRecipeLine(stockId, quantity) {
+        const container = document.getElementById('recipe-lines');
+        const line = document.createElement('div');
+        line.className = 'recipe-line';
+        const options = state.inventory.map(function (item) {
+          return '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.name) + ' (' + escapeHtml(item.unit) + ')</option>';
+        }).join('');
+        line.innerHTML = '<div class="field"><label>Ingrediente</label><select class="recipe-stock" required>' +
+          '<option value="">Selecione</option>' + options + '</select></div>' +
+          '<div class="field"><label>Quantidade</label><input class="recipe-quantity" type="number" min="0.001" step="any" placeholder="Ex.: 50" required></div>' +
+          '<button type="button" class="button danger small remove-recipe" aria-label="Remover ingrediente">Remover</button>';
+        container.appendChild(line);
+        if (stockId) {
+          line.querySelector('.recipe-stock').value = stockId;
+        }
+        if (quantity != null) {
+          line.querySelector('.recipe-quantity').value = quantity;
+        }
+        line.addEventListener('input', updatePricing);
+        line.addEventListener('change', updatePricing);
+        line.querySelector('.remove-recipe').addEventListener('click', function () {
+          line.remove();
+          updatePricing();
+        });
+        updatePricing();
+      }
+
+      function calculateProduct(product) {
+        const ingredientCost = (product.recipe || []).reduce(function (total, line) {
+          const item = state.inventory.find(function (stock) { return stock.id === line.stockId; });
+          return total + (item ? item.averageUnitCost * Number(line.quantity || 0) : 0);
+        }, 0) / Math.max(1, Number(product.yieldQuantity) || 1);
+        return {
+          ingredientCost: ingredientCost,
+          total: ingredientCost + Number(product.packagingCost || 0) + Number(product.otherCosts || 0)
+        };
+      }
+
+      function updatePricing() {
+        const recipe = Array.from(document.querySelectorAll('.recipe-line')).map(function (line) {
+          return { stockId: line.querySelector('.recipe-stock').value, quantity: line.querySelector('.recipe-quantity').value };
+        });
+        const costs = calculateProduct({
+          recipe: recipe,
+          yieldQuantity: document.getElementById('yield-quantity').value,
+          packagingCost: document.getElementById('packaging-cost').value,
+          otherCosts: document.getElementById('other-costs').value
+        });
+        const fee = Number(document.getElementById('fee-percent').value) || 0;
+        const margin = Number(document.getElementById('margin-percent').value) || 0;
+        const denominator = 1 - (fee + margin) / 100;
+        const suggested = denominator > 0 ? costs.total / denominator : 0;
+        document.getElementById('cost-output').textContent = money.format(costs.total);
+        document.getElementById('suggested-output').textContent = money.format(suggested);
+        const priceInput = document.getElementById('sale-price');
+        if (!state.salePriceTouched && document.activeElement !== priceInput && suggested > 0) {
+          priceInput.value = suggested.toFixed(2);
+        }
+        const salePrice = Number(priceInput.value) || 0;
+        const estimatedMargin = salePrice > 0 ? (salePrice * (1 - fee / 100) - costs.total) / salePrice * 100 : 0;
+        document.getElementById('margin-output').textContent = number.format(estimatedMargin) + '%';
+      }
+
+      function useStock(id) {
+        const item = state.inventory.find(function (entry) { return entry.id === id; });
+        const answer = window.prompt('Quanto de ' + item.name + ' (' + item.unit + ') foi usado?', '');
+        if (answer === null || answer.trim() === '') {
+          return;
+        }
+        runAction('consumeStock', [id, answer], 'Uso registrado.');
+      }
+
+      function adjustStock(id) {
+        const item = state.inventory.find(function (entry) { return entry.id === id; });
+        const answer = window.prompt('Informe a quantidade que ha agora de ' + item.name + ' (' + item.unit + ').', String(item.quantityOnHand));
+        if (answer === null || answer.trim() === '') {
+          return;
+        }
+        runAction('adjustStock', [id, answer], 'Saldo atualizado.');
+      }
+
+      function editProduct(id) {
+        const product = state.products.find(function (item) { return item.id === id; });
+        if (!product) {
+          return;
+        }
+        document.getElementById('product-id').value = product.id;
+        document.getElementById('product-name').value = product.name;
+        document.getElementById('yield-quantity').value = product.yieldQuantity || 1;
+        document.getElementById('packaging-cost').value = product.packagingCost;
+        document.getElementById('other-costs').value = product.otherCosts;
+        document.getElementById('fee-percent').value = product.feePercent;
+        document.getElementById('margin-percent').value = product.marginPercent;
+        document.getElementById('sale-price').value = product.salePrice;
+        state.salePriceTouched = true;
+        document.getElementById('recipe-lines').innerHTML = '';
+        product.recipe.forEach(function (line) { addRecipeLine(line.stockId, line.quantity); });
+        document.getElementById('product-form-title').textContent = 'Editar produto';
+        document.getElementById('cancel-edit').hidden = false;
+        document.querySelector('[data-panel="pricing-panel"]').click();
+        updatePricing();
+        document.getElementById('product-name').focus();
+      }
+
+      function resetProductForm() {
+        document.getElementById('product-form').reset();
+        document.getElementById('product-id').value = '';
+        document.getElementById('recipe-lines').innerHTML = '';
+        document.getElementById('product-form-title').textContent = 'Precificar um doce';
+        document.getElementById('cancel-edit').hidden = true;
+        state.salePriceTouched = false;
+        updatePricing();
+      }
+
+      function deleteProduct(id) {
+        const product = state.products.find(function (item) { return item.id === id; });
+        if (product && window.confirm('Excluir a precificacao de "' + product.name + '"?')) {
+          runAction('deleteProduct', [id], 'Produto excluido.');
+        }
+      }
+
+      function setBusy(busy) {
+        document.querySelectorAll('button[type="submit"]').forEach(function (button) { button.disabled = busy; });
+      }
+
+      function showNotice(message, type) {
+        notice.textContent = message;
+        notice.className = 'notice visible ' + type;
+        if (type === 'success') {
+          window.setTimeout(function () { notice.className = 'notice'; }, 3500);
+        }
+      }
+
+      function getError(error) {
+        return error && error.message ? error.message : 'Nao foi possivel concluir a operacao. Tente novamente.';
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (character) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+        });
+      }
+
+      loadData();
+    </script>
+  </body>
+</html>
