@@ -18,4 +18,6 @@ Nao compartilhe o endereco publicado. A configuracao de acesso “somente eu” 
 - **Uso parcial:** em **Registrar uso**, informe a quantidade consumida; o saldo e o total usado ficam registrados. **Ajustar saldo** serve para corrigir o saldo fisico contado.
 - **Precificacao:** informe as quantidades de ingredientes usadas na receita inteira e quantos doces o lote rendeu. O custo dos ingredientes e dividido pelo rendimento; embalagem e outros custos sao informados por doce. O app calcula o custo unitario, o preco sugerido e a margem do preco escolhido.
 
+Exemplo: se a receita inteira usa 1 lata de leite condensado e rende 5 doces, informe quantidade 1 para esse ingrediente e rendimento 5. Para os potes, informe o custo de um pote em **Embalagem por produto**; alternativamente, inclua-os na receita inteira com quantidade 5 e nao repita esse custo no campo de embalagem.
+
 Use unidades consistentes entre compra e receita (por exemplo, cadastre e use sempre gramas, ou sempre quilogramas). A taxa do iFood pode variar conforme o contrato e o plano. O calculo nao substitui a inclusao de impostos, promocionais, mao de obra ou outros custos: adicione-os em “Outros custos” quando aplicavel.
